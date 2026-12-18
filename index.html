@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ฝึกพิมพ์อนุบาล — Kids Typing & English Vocabulary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle Background Decorations -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="cloud cloud-1">☁️</div>
+    <div class="cloud cloud-2">☁️</div>
+    <div class="sparkle sparkle-1">✨</div>
+    <div class="rainbow-corner">🌈</div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🐣</div>
+        <div class="brand-text">
+          <h1>ฝึกพิมพ์อนุบาล</h1>
+          <span class="brand-sub">Kids Typing &amp; English</span>
+        </div>
+      </div>
+
+      <nav class="topbar-controls" aria-label="ตัวเลือกการฝึก">
+        <button id="btn-category" class="pill-btn pill-white" type="button" title="เลือกหมวดคำศัพท์">
+          <span id="cat-icon">🥭</span>
+          <span>หมวด: <strong id="cat-label">ผลไม้</strong></span>
+          <span class="chevron">▾</span>
+        </button>
+
+        <div id="mode-switch" class="mode-switch" role="group" aria-label="เลือกโหมดการฝึก">
+          <button class="mode-opt active" data-mode="practice" type="button" title="แสดงตัวสะกดและไฮไลต์ปุ่มบนแป้นพิมพ์">
+            ✨ มีตัวช่วย
+          </button>
+          <button class="mode-opt" data-mode="missing" type="button" title="ซ่อนตัวอักษรบางตัวให้เด็กเติมคำที่หายไป">
+            🧩 เติมตัวที่หายไป
+          </button>
+          <button class="mode-opt" data-mode="memory" type="button" title="ไม่บอกตัวสะกด ฝึกจำคำศัพท์ทั้งหมด">
+            🧠 ไม่บอกตัวสะกด
+          </button>
+        </div>
+
+        <button id="btn-vocab-book" class="pill-btn pill-sky" type="button" title="เปิดสมุดคำศัพท์">
+          <span>📖</span>
+          <span class="hide-sm">สมุดคำศัพท์</span>
+        </button>
+      </nav>
+
+      <div class="topbar-status">
+        <div class="star-badge" title="จำนวนดาวสะสม">
+          <span class="star-emoji">⭐</span>
+          <span id="star-count">0</span>
+        </div>
+        <button id="btn-sound" class="icon-btn" type="button" aria-label="เปิดหรือปิดเสียง" title="เปิด/ปิดเสียง">
+          🔊
+        </button>
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="ตั้งค่า" title="ตั้งค่าเสียงและตัวช่วย">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-stage">
+      <!-- Vocabulary & Typing Card -->
+      <section class="word-card" aria-label="การ์ดคำศัพท์">
+        <div class="card-meta">
+          <div class="meta-left">
+            <span id="word-cat-pill" class="mini-pill cat-pill">🥭 ผลไม้</span>
+            <span id="word-level-pill" class="mini-pill level-pill">ระดับเริ่มต้น</span>
+          </div>
+
+          <div class="progress-wrap" aria-label="ความคืบหน้าในหมวด">
+            <span id="word-progress-text" class="progress-text">คำที่ 1 / 12</span>
+            <div class="progress-track">
+              <div id="word-progress-fill" class="progress-fill" style="width: 8%"></div>
+            </div>
+          </div>
+
+          <div class="meta-right">
+            <button id="btn-hint" class="mini-action-btn hint-btn" type="button" title="ขอคำใบ้ตัวถัดไป">
+              💡 คำใบ้
+            </button>
+            <button id="btn-skip" class="mini-action-btn skip-btn" type="button" title="ข้ามไปคำถัดไป">
+              ข้าม ⏭️
+            </button>
+          </div>
+        </div>
+
+        <!-- Word Illustration + Meaning -->
+        <div class="word-hero">
+          <button id="btn-hero-speak" class="hero-visual" type="button" title="แตะเพื่อฟังเสียงคำศัพท์">
+            <span id="hero-emoji" class="hero-emoji">🥭</span>
+            <span id="hero-swatch" class="hero-swatch hidden" aria-hidden="true"></span>
+            <span id="hero-num-badge" class="hero-num-badge hidden" aria-hidden="true">1</span>
+          </button>
+
+          <div class="meaning-row">
+            <h2 id="thai-meaning" class="thai-meaning">มะม่วง</h2>
+            <span id="phonetic-hint" class="phonetic-pill">อ่านว่า: แมง-โก</span>
+          </div>
+          <p id="mode-helper-text" class="mode-helper-text hidden"></p>
+        </div>
+
+        <!-- Micro Praise Toast (for missing-letter & memory steps) -->
+        <div id="praise-toast" class="praise-toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- Celebration / Feedback Floating Badge -->
+        <div id="celebrate-banner" class="celebrate-banner hidden" role="status" aria-live="polite">
+          🎉 เก่งมาก! <span id="celebrate-word">MANGO</span>
+        </div>
+
+        <!-- Letter Tiles -->
+        <div id="letter-tiles" class="letter-tiles" aria-label="ตัวอักษรที่ต้องพิมพ์"></div>
+
+        <!-- Action Buttons under tiles -->
+        <div class="card-actions">
+          <button id="btn-speak-word" class="action-pill action-blue" type="button">
+            <span>🔊</span> ฟังเสียงคำศัพท์
+          </button>
+          <button id="btn-spell-word" class="action-pill action-orange" type="button">
+            <span>🗣️</span> สะกดทีละตัว
+          </button>
+        </div>
+      </section>
+
+      <!-- On-Screen QWERTY Keyboard -->
+      <section class="keyboard-tray" aria-label="แป้นพิมพ์จำลอง QWERTY">
+        <div id="keyboard-grid" class="keyboard-grid"></div>
+        <div class="keyboard-footer">
+          <span class="kb-tip">⌨️ พิมพ์บนคีย์บอร์ดจริง หรือแตะปุ่มบนหน้าจอได้เลย</span>
+          <span id="thai-ime-badge" class="ime-badge hidden">
+            🇹🇭 ตรวจพบแป้นพิมพ์ไทย — ระบบแปลงเป็นตัวอักษรอังกฤษให้อัตโนมัติ
+          </span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Category Picker Modal -->
+  <div id="modal-category" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-cat-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-cat-title">เลือกหมวดคำศัพท์ที่อยากฝึก</h3>
+        <button class="modal-close" data-close="modal-category" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div id="category-grid" class="category-grid"></div>
+    </div>
+  </div>
+
+  <!-- Vocab Book / Learned Words Modal -->
+  <div id="modal-vocab" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-vocab-title">
+    <div class="modal-box modal-box-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-vocab-title">📖 สมุดคำศัพท์ของหนู</h3>
+          <p class="modal-subtitle">แตะที่การ์ดเพื่อฟังเสียงคำศัพท์ได้นะ (พิมพ์ผ่านแล้ว <span id="learned-count">0</span> คำ)</p>
+        </div>
+        <button class="modal-close" data-close="modal-vocab" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div id="vocab-book-grid" class="vocab-book-grid"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-settings-title">⚙️ ตั้งค่าการฝึก</h3>
+        <button class="modal-close" data-close="modal-settings" type="button" aria-label="ปิด">✕</button>
+      </div>
+      <div class="settings-list">
+        <label class="setting-row">
+          <div>
+            <strong>อ่านออกเสียงตัวอักษรเมื่อพิมพ์ถูก</strong>
+            <small>เช่น พิมพ์ M จะพูดว่า "M"</small>
+          </div>
+          <input id="opt-speak-letter" type="checkbox" checked />
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>อ่านคำศัพท์อัตโนมัติเมื่อขึ้นคำใหม่</strong>
+            <small>ช่วยให้เด็กจำเสียงคำศัพท์ก่อนเริ่มพิมพ์</small>
+          </div>
+          <input id="opt-auto-speak" type="checkbox" checked />
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>อ่านคำแปลภาษาไทยเมื่อพิมพ์จบคำ</strong>
+            <small>พูด "Mango... มะม่วง" หลังพิมพ์ครบ</small>
+          </div>
+          <input id="opt-speak-thai" type="checkbox" checked />
+        </label>
+        <label class="setting-row">
+          <div>
+            <strong>แสดงคำอ่านภาษาไทย</strong>
+            <small>แสดงป้าย "อ่านว่า: แมง-โก" ใต้คำแปล</small>
+          </div>
+          <input id="opt-show-phonetic" type="checkbox" checked />
+        </label>
+        <div class="setting-row">
+          <div>
+            <strong>ระดับความยาวคำศัพท์</strong>
+            <small>เลือกกรองคำสั้นสำหรับเด็กเล็กได้</small>
+          </div>
+          <select id="opt-level-filter" class="setting-select">
+            <option value="all">ทุกระดับ</option>
+            <option value="1">ง่าย (3–4 ตัวอักษร)</option>
+            <option value="2">ปานกลาง (5 ตัวอักษร)</option>
+            <option value="3">ยาว (6+ ตัวอักษร)</option>
+          </select>
+        </div>
+        <div class="setting-actions">
+          <button id="btn-reset-progress" class="btn-danger-soft" type="button">🔄 รีเซ็ตดาวและสถิติ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="vocab.js"></script>
+  <script src="sound.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
